@@ -38,6 +38,7 @@ export function validateEnvMapSrc (src, isCubemapCb, isEquirectCb) {
   var i;
   var urls;
   var validatedUrls = [];
+  var validatedCount = 0;
 
   if (typeof src === 'string') {
     for (i = 0; i < 5; i++) {
@@ -48,16 +49,16 @@ export function validateEnvMapSrc (src, isCubemapCb, isEquirectCb) {
 
     // `src` is a comma-separated list of URLs.
     // In this case, re-use validateSrc for each side of the cube.
-    function isImageCb (url) {
-      validatedUrls.push(url);
-      if (validatedUrls.length === 6) {
-        isCubemapCb(validatedUrls);
-      }
-    }
     if (urls) {
-      for (i = 1; i < 7; i++) {
-        validateSrc(parseUrl(urls[i]), isImageCb);
-      }
+      urls.slice(1).forEach(function (url, index) {
+        validateSrc(parseUrl(url), function isImageCb (validatedUrl) {
+          validatedUrls[index] = validatedUrl;
+          validatedCount++;
+          if (validatedCount === 6) {
+            isCubemapCb(validatedUrls);
+          }
+        });
+      });
       return;
     }
 
