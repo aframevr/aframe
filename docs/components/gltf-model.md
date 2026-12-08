@@ -121,6 +121,7 @@ If you want to use the animations from your glTF model, you can use the [animati
 [gltf-pipeline]: https://github.com/AnalyticalGraphicsInc/gltf-pipeline
 [gltf-transform]: https://gltf-transform.donmccurdy.com/
 [gltfpack]: https://github.com/zeux/meshoptimizer/tree/master/gltf
+[shapeweld-glb]: https://shapeweld.com/tools/glb-compressor
 [github-pages-issue]: https://github.community/t/support-for-gzip-on-glb-3d-model-files/11004#M2962
 
 glTF file size may be reduced using [Draco][draco] or [Meshopt][meshopt] compression. Neither of these affect textures, which should be compressed or resized by other methods. Furthermore, compression does not particularly affect framerate — if the model has too many triangles or draw calls, compression will not change that, and the model should be simplified using tools like [Blender][blender] or [gltfpack][gltfpack], instead.
@@ -134,6 +135,7 @@ To optimize an existing glTF model, use tools such as:
 - [glTF-Pipeline][gltf-pipeline] for Draco compression
 - [glTF-Transform][gltf-transform] for Draco or Meshopt compression
 - [gltfpack][gltfpack] for Meshopt compression
+- [Shapeweld GLB Compressor][shapeweld-glb] for web-based Draco compression (server-side processing)
 
 You'll also need to load a decoder library by configuring scene properties as explained below.
 
@@ -184,13 +186,14 @@ You can use a CDN like this: `basisTranscoderPath:https://cdn.jsdelivr.net/npm/t
 ## More Resources
 
 [sketchfab]: https://sketchfab.com/models?features=downloadable&sort_by=-likeCount
+[shapeweld-vrm]: https://shapeweld.com/free-vrm-models
 [blender]: https://www.blender.org/
 [obj-converter]: https://github.com/AnalyticalGraphicsInc/obj2gltf
 [fbx-converter]: https://github.com/facebookincubator/FBX2glTF
 [collada-converter]: http://cesiumjs.org/convertmodel.html
 
-Over 100,000 glTF models are free for download on [Sketchfab][sketchfab], and
-various exporters and converters converters are available:
+Over 100,000 glTF models are free for download on [Sketchfab][sketchfab] (plus 1,222 CC0 and MIT rigged humanoid VRM/glTF 2.0 avatars on [Shapeweld][shapeweld-vrm]), and
+various exporters and converters are available:
 
 - [Blender 2.80+][blender]
 - [OBJ &rarr; glTF][obj-converter]
