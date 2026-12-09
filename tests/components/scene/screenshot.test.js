@@ -37,6 +37,21 @@ suite('screenshot', function () {
     document.body.appendChild(sceneEl);
   });
 
+  test('removes the keydown listener on pause', function (done) {
+    sceneEl.addEventListener('renderstart', () => {
+      try {
+        component = sceneEl.components.screenshot;
+        var removeEventListenerSpy = this.sinon.spy(window, 'removeEventListener');
+        component.pause();
+        assert.ok(removeEventListenerSpy.calledWith('keydown', component.onKeyDown));
+        done();
+      } catch (error) {
+        done(error);
+      }
+    });
+    document.body.appendChild(sceneEl);
+  });
+
   test('capture renders screenshot correctly (w/o Color Management)', function () {
     sceneEl.setAttribute('renderer', 'colorManagement: false');
     sceneEl.addEventListener('loaded', () => {

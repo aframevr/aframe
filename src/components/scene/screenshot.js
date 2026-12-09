@@ -111,6 +111,10 @@ export var Component = registerComponent('screenshot', {
     window.addEventListener('keydown', this.onKeyDown);
   },
 
+  pause: function () {
+    window.removeEventListener('keydown', this.onKeyDown);
+  },
+
   /**
    * <ctrl> + <alt> + s = Regular screenshot.
    * <ctrl> + <alt> + <shift> + s = Equirectangular screenshot.

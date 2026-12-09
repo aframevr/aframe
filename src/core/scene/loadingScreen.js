@@ -6,6 +6,8 @@ var styleParser = utils.styleParser;
 var sceneEl;
 var titleEl;
 var getSceneCanvasSize;
+var showTimeout;
+var onWindowResize;
 
 var ATTR_NAME = 'loading-screen';
 var LOADER_TITLE_CLASS = 'a-loader-title';
@@ -60,17 +62,28 @@ export function setup (el, getCanvasSize) {
   setupTitle();
 
   // Delay 200ms to avoid loader flashes.
-  setTimeout(function () {
+  showTimeout = setTimeout(function () {
+    showTimeout = undefined;
     if (sceneEl.hasLoaded) { return; }
     resize(camera);
     titleEl.style.display = 'block';
-    window.addEventListener('resize', function () { resize(camera); });
+    onWindowResize = function () { resize(camera); };
+    window.addEventListener('resize', onWindowResize);
     sceneEl.renderer.setAnimationLoop(render);
   }, 200);
 }
 
-export function remove () {
-  window.removeEventListener('resize', resize);
+/**
+ * Hide the loading screen and remove its listener and pending timeout.
+ *
+ * @param {Element} [el] - If given, only act when it is the scene the loading screen was set up for.
+ */
+export function remove (el) {
+  if (el && el !== sceneEl) { return; }
+  clearTimeout(showTimeout);
+  showTimeout = undefined;
+  window.removeEventListener('resize', onWindowResize);
+  onWindowResize = undefined;
   if (!titleEl) { return; }
   // Hide title.
   titleEl.style.display = 'none';

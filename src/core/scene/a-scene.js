@@ -154,7 +154,7 @@ export class AScene extends AEntity {
 
     // WebXR Immersive navigation handler.
     if (this.hasWebXR && navigator.xr && navigator.xr.addEventListener) {
-      navigator.xr.addEventListener('sessiongranted', function () { self.enterVR(); });
+      navigator.xr.addEventListener('sessiongranted', this.enterVRBound);
     }
   }
 
@@ -163,7 +163,7 @@ export class AScene extends AEntity {
     var self = this;
 
     window.addEventListener('load', resize);
-    window.addEventListener('resize', function () {
+    this.onWindowResize = function () {
       // Workaround for a Webkit bug (https://bugs.webkit.org/show_bug.cgi?id=170595)
       // where the window does not contain the correct viewport size
       // after an orientation change. The window size is correct if the operation
@@ -174,7 +174,8 @@ export class AScene extends AEntity {
       } else {
         self.resize();
       }
-    });
+    };
+    window.addEventListener('resize', this.onWindowResize);
     this.play();
 
     // Add to scene index.
@@ -216,6 +217,16 @@ export class AScene extends AEntity {
     scenes.splice(sceneIndex, 1);
 
     window.removeEventListener('sessionend', this.resize);
+    window.removeEventListener('resize', this.onWindowResize);
+    window.removeEventListener('message', this.onPostMessage);
+    if (navigator.xr && navigator.xr.removeEventListener) {
+      navigator.xr.removeEventListener('sessiongranted', this.enterVRBound);
+    }
+    document.removeEventListener('fullscreenchange', this.onFullScreenChange);
+    document.removeEventListener('mozfullscreenchange', this.onFullScreenChange);
+    document.removeEventListener('webkitfullscreenchange', this.onFullScreenChange);
+    document.removeEventListener('MSFullscreenChange', this.onFullScreenChange);
+    loadingScreen.remove(this);
     this.removeFullScreenStyles();
     this.renderer.dispose();
     this.timer.dispose();
@@ -924,6 +935,8 @@ export function setupCanvas (sceneEl) {
   canvasEl.dataset.aframeCanvas = true;
   sceneEl.appendChild(canvasEl);
 
+  // Kept on the scene to remove the listeners in disconnectedCallback.
+  sceneEl.onFullScreenChange = onFullScreenChange;
   document.addEventListener('fullscreenchange', onFullScreenChange);
   document.addEventListener('mozfullscreenchange', onFullScreenChange);
   document.addEventListener('webkitfullscreenchange', onFullScreenChange);
