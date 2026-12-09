@@ -28,7 +28,6 @@ export var Component = registerComponent('xr-mode-ui', {
   sceneOnly: true,
 
   init: function () {
-    var self = this;
     var sceneEl = this.el;
 
     if (utils.getUrlParameter('ui') === 'false') { return; }
@@ -45,12 +44,7 @@ export var Component = registerComponent('xr-mode-ui', {
     sceneEl.addEventListener('exit-vr', this.updateEnterInterfaces);
     sceneEl.addEventListener('update-vr-devices', this.updateEnterInterfaces);
 
-    window.addEventListener('message', function (event) {
-      if (event.data.type === 'loaderReady') {
-        self.insideLoader = true;
-        self.remove();
-      }
-    });
+    window.addEventListener('message', this.onMessage);
 
     // Modal that tells the user to change orientation if in portrait.
     window.addEventListener('orientationchange', this.toggleOrientationModalIfNeeded);
@@ -59,9 +53,20 @@ export var Component = registerComponent('xr-mode-ui', {
   bindMethods: function () {
     this.onEnterVRButtonClick = this.onEnterVRButtonClick.bind(this);
     this.onEnterARButtonClick = this.onEnterARButtonClick.bind(this);
+    this.onMessage = this.onMessage.bind(this);
     this.onModalClick = this.onModalClick.bind(this);
     this.toggleOrientationModalIfNeeded = this.toggleOrientationModalIfNeeded.bind(this);
     this.updateEnterInterfaces = this.updateEnterInterfaces.bind(this);
+  },
+
+  /**
+   * Remove the UI when the scene is inside the loader.
+   */
+  onMessage: function (event) {
+    if (event.data.type === 'loaderReady') {
+      this.insideLoader = true;
+      this.removeUI();
+    }
   },
 
   /**
@@ -90,7 +95,7 @@ export var Component = registerComponent('xr-mode-ui', {
     var sceneEl = this.el;
 
     if (!data.enabled || this.insideLoader || utils.getUrlParameter('ui') === 'false') {
-      return this.remove();
+      return this.removeUI();
     }
 
     if (this.enterVREl || this.enterAREl || this.orientationModalEl) { return; }
@@ -125,6 +130,15 @@ export var Component = registerComponent('xr-mode-ui', {
   },
 
   remove: function () {
+    window.removeEventListener('message', this.onMessage);
+    window.removeEventListener('orientationchange', this.toggleOrientationModalIfNeeded);
+    this.removeUI();
+  },
+
+  /**
+   * Remove the UI elements. The component stays active, update adds them back if needed.
+   */
+  removeUI: function () {
     [this.enterVREl, this.enterAREl, this.orientationModalEl].forEach(function (uiElement) {
       if (uiElement && uiElement.parentNode) {
         uiElement.parentNode.removeChild(uiElement);

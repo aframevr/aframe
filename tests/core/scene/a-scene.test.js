@@ -873,3 +873,57 @@ suite('determineComponentBehaviorOrder', function () {
     assert.ok(actual.indexOf('k') > actual.indexOf('j'));
   });
 });
+
+suite('a-scene (listener cleanup)', function () {
+  function getCapture (options) {
+    return typeof options === 'object' && options !== null ? !!options.capture : !!options;
+  }
+
+  // Records the listeners added to the targets and not yet removed.
+  function trackListeners (sinon, targets) {
+    var registered = [];
+    targets.forEach(function (target) {
+      var addEventListener = target.addEventListener;
+      var removeEventListener = target.removeEventListener;
+      sinon.stub(target, 'addEventListener').callsFake(function (type, listener, options) {
+        // Adding an undefined listener does nothing in the browser.
+        if (listener) {
+          registered.push({target: target, type: type, listener: listener, capture: getCapture(options)});
+        }
+        return addEventListener.apply(this, arguments);
+      });
+      sinon.stub(target, 'removeEventListener').callsFake(function (type, listener, options) {
+        registered = registered.filter(function (entry) {
+          return !(entry.target === target && entry.type === type &&
+                   entry.listener === listener && entry.capture === getCapture(options));
+        });
+        return removeEventListener.apply(this, arguments);
+      });
+    });
+    return function () {
+      return registered.map(function (entry) {
+        var targetName = entry.target === window ? 'window' : entry.target === document ? 'document' : 'navigator.xr';
+        return targetName + ' ' + entry.type;
+      });
+    };
+  }
+
+  test('removes its window, document and navigator.xr listeners when removed from the DOM', function (done) {
+    var getRegistered = trackListeners(this.sinon, [window, document, navigator.xr]);
+    var el = document.createElement('a-scene');
+    el.hasWebXR = true;
+    // Wait for the scene to play, components add listeners on play.
+    el.addEventListener('renderstart', function () {
+      try {
+        // The scene adds listeners, otherwise the assertion below proves nothing.
+        assert.include(getRegistered(), 'window keydown');
+        document.body.removeChild(el);
+        assert.lengthOf(getRegistered(), 0, 'listeners left: ' + getRegistered().join(', '));
+        done();
+      } catch (error) {
+        done(error);
+      }
+    });
+    document.body.appendChild(el);
+  });
+});

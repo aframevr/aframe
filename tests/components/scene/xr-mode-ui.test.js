@@ -26,6 +26,23 @@ suite('xr-mode-ui', function () {
     });
   });
 
+  test('keeps listening to window events when the UI is disabled', function () {
+    var scene = this.el;
+    var removeEventListenerSpy = this.sinon.spy(window, 'removeEventListener');
+    scene.setAttribute('xr-mode-ui', 'enabled', false);
+    assert.notOk(removeEventListenerSpy.calledWith('message'));
+    assert.notOk(removeEventListenerSpy.calledWith('orientationchange'));
+  });
+
+  test('removes its window listeners when the component is removed', function () {
+    var scene = this.el;
+    var component = scene.components['xr-mode-ui'];
+    var removeEventListenerSpy = this.sinon.spy(window, 'removeEventListener');
+    scene.removeAttribute('xr-mode-ui');
+    assert.ok(removeEventListenerSpy.calledWith('message', component.onMessage));
+    assert.ok(removeEventListenerSpy.calledWith('orientationchange', component.toggleOrientationModalIfNeeded));
+  });
+
   test('hides on enter VR', function (done) {
     var scene = this.el;
     // mock camera

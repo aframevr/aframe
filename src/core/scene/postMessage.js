@@ -8,7 +8,9 @@ export function initPostMessageAPI (scene) {
   // Handles fullscreen behavior when inside an iframe.
   if (!isIframed()) { return; }
   // postMessage API handler
-  window.addEventListener('message', postMessageAPIHandler.bind(scene));
+  // Kept on the scene to remove the listener in disconnectedCallback.
+  scene.onPostMessage = postMessageAPIHandler.bind(scene);
+  window.addEventListener('message', scene.onPostMessage);
 }
 
 function postMessageAPIHandler (event) {
