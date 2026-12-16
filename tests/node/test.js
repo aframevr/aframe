@@ -5,7 +5,8 @@ const assert = require('assert');
 
 suite('node acceptance tests', function () {
   setup(function () {
-    this.jsdomCleanup = require('jsdom-global')();
+    // Webpack resolves root-relative decoder URLs against document.baseURI.
+    this.jsdomCleanup = require('jsdom-global')(undefined, { url: 'http://localhost/' });
     global.customElements = { define: function () {} };
   });
 
