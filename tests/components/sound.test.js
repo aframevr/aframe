@@ -294,6 +294,45 @@ suite('sound', function () {
     });
   });
 
+  suite('camera-set-active', function () {
+    function getCameraSetActiveHandlers (spy) {
+      return spy.getCalls()
+        .filter(function (call) { return call.args[0] === 'camera-set-active'; })
+        .map(function (call) { return call.args[1]; });
+    }
+
+    test('moves the audio listener to the newly active camera', function () {
+      var el = this.el;
+      var camera = new THREE.PerspectiveCamera();
+      var cameraEl = {getObject3D: function () { return camera; }};
+      el.sceneEl.emit('camera-set-active', {cameraEl: cameraEl});
+      assert.equal(el.components.sound.listener.parent, camera);
+    });
+
+    test('does not add a new scene listener when changing src', function () {
+      var el = this.el;
+      var addEventListenerSpy = sinon.spy(el.sceneEl, 'addEventListener');
+      var handlers;
+      el.setAttribute('sound', 'src', 'url(anothersound.wav)');
+      el.setAttribute('sound', 'src', 'url(yetanothersound.wav)');
+      handlers = getCameraSetActiveHandlers(addEventListenerSpy);
+      assert.equal(handlers.length, 2);
+      assert.equal(handlers[0], handlers[1]);
+    });
+
+    test('removes its scene listener when removed', function () {
+      var el = this.el;
+      var addEventListenerSpy = sinon.spy(el.sceneEl, 'addEventListener');
+      var removeEventListenerSpy = sinon.spy(el.sceneEl, 'removeEventListener');
+      var addedHandlers;
+      el.setAttribute('sound', 'src', 'url(anothersound.wav)');
+      addedHandlers = getCameraSetActiveHandlers(addEventListenerSpy);
+      el.removeAttribute('sound');
+      assert.equal(addedHandlers.length, 1);
+      assert.deepEqual(getCameraSetActiveHandlers(removeEventListenerSpy), addedHandlers);
+    });
+  });
+
   suite('stopSound', function () {
     test('stops sound', function () {
       var el = this.el;

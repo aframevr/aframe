@@ -41,6 +41,7 @@ export var Component = registerComponent('sound', {
     this.playSoundBound = function () { self.playSound(); };
     this.stopSoundBound = function () { self.stopSound(); };
     this.pauseSoundBound = function () { self.pauseSound(); };
+    this.onCameraSetActive = this.onCameraSetActive.bind(this);
   },
 
   update: function (oldData) {
@@ -116,6 +117,7 @@ export var Component = registerComponent('sound', {
     var sound;
 
     this.removeEventListener();
+    this.el.sceneEl.removeEventListener('camera-set-active', this.onCameraSetActive);
 
     if (this.el.getObject3D(this.attrName)) {
       this.el.removeObject3D(this.attrName);
@@ -155,6 +157,13 @@ export var Component = registerComponent('sound', {
   },
 
   /**
+   * Move the shared audio listener to the newly active camera.
+   */
+  onCameraSetActive: function (evt) {
+    evt.detail.cameraEl.getObject3D('camera').add(this.listener);
+  },
+
+  /**
    * Removes current sound object, creates new sound object, adds to entity.
    */
   setupSound: function () {
@@ -177,10 +186,8 @@ export var Component = registerComponent('sound', {
       sceneEl.camera.add(listener);
     }
 
-    // Wait for camera if necessary.
-    sceneEl.addEventListener('camera-set-active', function (evt) {
-      evt.detail.cameraEl.getObject3D('camera').add(listener);
-    });
+    // Wait for camera if necessary. Adding the same bound handler again is a no-op.
+    sceneEl.addEventListener('camera-set-active', this.onCameraSetActive);
 
     // Create [poolSize] audio instances and attach them to pool
     this.pool = new THREE.Group();
