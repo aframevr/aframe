@@ -11,12 +11,12 @@ var INDEX_CONTROLLER_MODEL_URL = {
 
 var GAMEPAD_ID_PREFIX = 'valve';
 
-var INDEX_CONTROLLER_ROTATION_OFFSET = {
+var INDEX_CONTROLLER_POSITION_OFFSET = {
   left: {x: 0, y: -0.05, z: 0.06},
   right: {x: 0, y: -0.05, z: 0.06}
 };
 
-var INDEX_CONTROLLER_POSITION_OFFSET = {
+var INDEX_CONTROLLER_ROTATION_OFFSET = {
   left: {_x: Math.PI / 3, _y: 0, _z: 0, _order: 'XYZ'},
   right: {_x: Math.PI / 3, _y: 0, _z: 0, _order: 'XYZ'}
 };
